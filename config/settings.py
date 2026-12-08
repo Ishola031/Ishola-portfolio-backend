@@ -20,10 +20,12 @@ ENVIRONMENT = config('ENVIRONMENT', default='development')
 
 DEBUG = ENVIRONMENT == 'development'
 
-ALLOWED_HOSTS = [
-    'localhost',
-    '127.0.0.1',
-]
+ALLOWED_HOSTS = config(
+    'ALLOWED_HOSTS',
+    default='localhost,127.0.0.1'
+).split(',')
+
+ALLOWED_HOSTS = [host.strip() for host in ALLOWED_HOSTS]
 
 
 # Application definition
