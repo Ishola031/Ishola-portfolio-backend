@@ -27,3 +27,6 @@ media/
 .DS_Store
 Thumbs.
 .coverage
+
+private_key.pem
+public_key.pem
