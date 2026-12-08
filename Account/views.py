@@ -1,4 +1,3 @@
-
 from django.conf import settings
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -6,33 +5,31 @@ from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
-
 from .serializers import (
-    AdminLoginSerializer,
-    AdminProfileSerializer,
-    AdminPasswordChangeSerializer,
+    AdminLoginSerializer, AdminProfileSerializer, AdminPasswordChangeSerializer,
 )
-
 from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework.decorators import (
-    api_view,
-    authentication_classes,
-    permission_classes,
+    api_view, authentication_classes, permission_classes,
 )
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.exceptions import TokenError
 
+
+
+
 def set_auth_cookies(response, access_token, refresh_token=None):
     secure = not settings.DEBUG
+    samesite = 'None' if secure else 'Lax'
 
     response.set_cookie(
         key='access_token',
         value=access_token,
         httponly=True,
         secure=secure,
-        samesite='Lax',
+        samesite=samesite,
         path='/',
         max_age=15 * 60,
     )
@@ -43,47 +40,40 @@ def set_auth_cookies(response, access_token, refresh_token=None):
             value=refresh_token,
             httponly=True,
             secure=secure,
-            samesite='Lax',
+            samesite=samesite,
             path='/',
             max_age=7 * 24 * 60 * 60,
         )
 
 
 def clear_auth_cookies(response):
+    secure = not settings.DEBUG
+    samesite = 'None' if secure else 'Lax'
+
     response.delete_cookie(
         'access_token',
         path='/',
-        samesite='Lax'
+        samesite=samesite,
     )
 
     response.delete_cookie(
         'refresh_token',
         path='/',
-        samesite='Lax'
+        samesite=samesite,
     )
 
 
-# ==========================================
-# ADMIN LOGIN
-# ==========================================
 
 class AdminLoginAPIView(APIView):
     permission_classes = [AllowAny]
     authentication_classes = []
 
     def post(self, request):
-        serializer = AdminLoginSerializer(
-            data=request.data,
-            context={'request': request}
-        )
-
+        serializer = AdminLoginSerializer(data=request.data, context={'request': request})
         serializer.is_valid(raise_exception=True)
-
         user = serializer.validated_data['user']
-
         refresh = RefreshToken.for_user(user)
         access = refresh.access_token
-
         response = Response({
             'message': 'Login successful.',
             'user': AdminProfileSerializer(user).data,
@@ -94,20 +84,14 @@ class AdminLoginAPIView(APIView):
             str(access),
             str(refresh)
         )
-
         return response
 
 
-# ==========================================
-# ADMIN LOGOUT
-# ==========================================
 class AdminLogoutAPIView(APIView):
-    permission_classes = [AllowAny]
-    authentication_classes = []
+    permission_classes = [IsAuthenticated]
 
     def post(self, request):
         refresh_token = request.COOKIES.get('refresh_token')
-
         if refresh_token:
             try:
                 token = RefreshToken(refresh_token)
@@ -117,16 +101,12 @@ class AdminLogoutAPIView(APIView):
 
         response = Response({
             'detail': 'Logged out successfully.'
-        }, status=status.HTTP_200_OK)
+        })
 
         clear_auth_cookies(response)
         return response
 
 
-
-# ==========================================
-# REFRESH ACCESS TOKEN
-# ==========================================
 class AdminTokenRefreshAPIView(APIView):
     permission_classes = [AllowAny]
     authentication_classes = []
@@ -141,17 +121,10 @@ class AdminTokenRefreshAPIView(APIView):
             )
 
         try:
-            serializer = TokenRefreshSerializer(
-                data={'refresh': refresh_token}
-            )
+            serializer = TokenRefreshSerializer(data={'refresh': refresh_token})
             serializer.is_valid(raise_exception=True)
-
             access_token = serializer.validated_data['access']
-            new_refresh = serializer.validated_data.get(
-                'refresh',
-                refresh_token
-            )
-
+            new_refresh = serializer.validated_data.get('refresh', refresh_token)
             response = Response({
                 'detail': 'Token refreshed successfully.'
             })
@@ -161,9 +134,7 @@ class AdminTokenRefreshAPIView(APIView):
                 access_token,
                 new_refresh
             )
-
             return response
-
         except Exception:
             response = Response(
                 {'detail': 'Session expired. Please log in again.'},
@@ -173,9 +144,6 @@ class AdminTokenRefreshAPIView(APIView):
             return response
 
 
-# ==========================================
-# AUTHENTICATION STATUS
-# ==========================================
 class AdminAuthStatusAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -185,10 +153,6 @@ class AdminAuthStatusAPIView(APIView):
             'user': AdminProfileSerializer(request.user).data,
         })
 
-
-# ==========================================
-# ADMIN PROFILE
-# ==========================================
 
 class AdminProfileAPIView(APIView):
     permission_classes = [IsAuthenticated]
@@ -208,9 +172,6 @@ class AdminProfileAPIView(APIView):
         })
 
 
-# ==========================================
-# CHANGE PASSWORD
-# ==========================================
 class AdminPasswordChangeAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -227,8 +188,6 @@ class AdminPasswordChangeAPIView(APIView):
         return response
 
 
-
-
 @ensure_csrf_cookie
 @api_view(['GET'])
 @authentication_classes([])
@@ -238,26 +197,5 @@ def csrf_cookie(request):
         'detail': 'CSRF cookie set successfully.'
     })
 
-
-
-class AdminLogoutAPIView(APIView):
-    permission_classes = [IsAuthenticated]
-
-    def post(self, request):
-        refresh_token = request.COOKIES.get('refresh_token')
-
-        if refresh_token:
-            try:
-                token = RefreshToken(refresh_token)
-                token.blacklist()
-            except TokenError:
-                pass
-
-        response = Response({
-            'detail': 'Logged out successfully.'
-        })
-
-        clear_auth_cookies(response)
-        return response
 
 
