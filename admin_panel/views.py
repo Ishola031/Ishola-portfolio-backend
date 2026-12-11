@@ -3,7 +3,11 @@ from rest_framework import viewsets
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
-
+from rest_framework.parsers import (
+    MultiPartParser,
+    FormParser,
+    JSONParser,
+)
 from portfolio.models import (
     Project,
     ProjectImage,
@@ -26,6 +30,7 @@ from .serializers import (
     AdminContactMessageSerializer,
     AdminSiteSettingsSerializer,
 )
+from portfolio.serializers import AdminProjectSerializer
 
 
 # ==========================================
@@ -102,12 +107,18 @@ class AdminBaseViewSet(viewsets.ModelViewSet):
 
 class AdminProjectViewSet(AdminBaseViewSet):
 
-    serializer_class = ProjectAdminSerializer
+    serializer_class = AdminProjectSerializer
 
     queryset = Project.objects.prefetch_related(
         'technologies',
         'gallery'
     ).all()
+
+    parser_classes = [
+        MultiPartParser,
+        FormParser,
+        JSONParser,
+    ]
 
 
 # ==========================================

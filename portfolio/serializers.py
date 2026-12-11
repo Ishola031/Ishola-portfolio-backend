@@ -108,3 +108,45 @@ class SiteSettingsSerializer(serializers.ModelSerializer):
             'seo_keywords',
             'updated_at',
         ]
+
+
+class AdminProjectSerializer(serializers.ModelSerializer):
+    cover_image = serializers.ImageField(
+        required=False,
+        allow_null=True
+    )
+
+    technologies = serializers.PrimaryKeyRelatedField(
+        many=True,
+        queryset=Technology.objects.all(),
+        required=False
+    )
+
+    gallery = ProjectImageSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Project
+        fields = [
+            'id',
+            'title',
+            'slug',
+            'short_description',
+            'description',
+            'category',
+            'type',
+            'cover_image',
+            'technologies',
+            'gallery',
+            'live_url',
+            'github_url',
+            'featured',
+            'status',
+            'created_at',
+            'updated_at',
+        ]
+        read_only_fields = [
+            'id',
+            'gallery',
+            'created_at',
+            'updated_at',
+        ]
