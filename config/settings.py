@@ -20,12 +20,11 @@ ENVIRONMENT = config('ENVIRONMENT', default='development')
 
 DEBUG = ENVIRONMENT == 'development'
 
-ALLOWED_HOSTS = config(
-    'ALLOWED_HOSTS',
-    default='localhost,127.0.0.1'
-).split(',')
-
-ALLOWED_HOSTS = [host.strip() for host in ALLOWED_HOSTS]
+ALLOWED_HOSTS = [
+    "ishola-portfolio-backend.onrender.com",
+    "localhost",
+    "127.0.0.1",
+]
 
 
 # Application definition
@@ -163,10 +162,15 @@ MAILERS = {
 }
 
 CORS_ALLOWED_ORIGINS = [
-    config('FRONTEND_URL'),
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "https://ishola-portfolio.vercel.app",
 ]
+
 CSRF_TRUSTED_ORIGINS = [
-    config('FRONTEND_URL'),
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "https://ishola-portfolio.vercel.app",
 ]
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
