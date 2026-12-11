@@ -16,7 +16,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.exceptions import TokenError
-
+from django.middleware.csrf import get_token
 
 
 
@@ -187,15 +187,13 @@ class AdminPasswordChangeAPIView(APIView):
         clear_auth_cookies(response)
         return response
 
-
 @ensure_csrf_cookie
 @api_view(['GET'])
 @authentication_classes([])
 @permission_classes([AllowAny])
 def csrf_cookie(request):
     return Response({
-        'detail': 'CSRF cookie set successfully.'
+        'detail': 'CSRF cookie set successfully.',
+        'csrfToken': get_token(request),
     })
-
-
 
