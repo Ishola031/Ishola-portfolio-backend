@@ -8,6 +8,7 @@ from .views import (
     ServiceListView,
     FAQListView,
     SiteSettingsView,
+    health_check
 )
 
 urlpatterns = [
@@ -21,4 +22,5 @@ urlpatterns = [
     path('faqs/', FAQListView.as_view(), name='faqs'),
 
     path('settings/', SiteSettingsView.as_view(), name='site-settings'),
+    path('health', health_check, name='health-check'),
 ]

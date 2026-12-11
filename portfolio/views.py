@@ -2,6 +2,9 @@
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
 from django.shortcuts import get_object_or_404
+from rest_framework.response import Response
+from rest_framework.permissions import AllowAny
+from rest_framework.decorators import api_view,permission_classes
 from .pagination import ProjectPagination
 from .models import (
     Technology,
@@ -93,3 +96,12 @@ class SiteSettingsView(PublicAPIView, generics.RetrieveAPIView):
     def get_object(self):
         settings, created = SiteSettings.objects.get_or_create(pk=1)
         return settings
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def health_check(request):
+    return Response({
+        'status': 'ok',
+        'message': 'portfolio backend is running'
+    })
